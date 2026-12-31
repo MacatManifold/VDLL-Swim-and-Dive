@@ -28,6 +28,7 @@ a{color:inherit;text-decoration:none;}
 <script>window.__resources = window.__resources || {};</script>
 <script src="./support.js"></script>
 <script src="./season-data.js"></script>
+<script src="./jv-workouts.js"></script>
 <script src="./ripple-bg.js" defer></script>
 <script src="./speed.js" defer></script>
 </head>
@@ -172,13 +173,13 @@ const MASK_TITLE = ['tech','build','refine','taper'];
 const startOfToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 const longDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
-// Teams shown in the "Next practice" popup. Both read the same season-data.js today;
-// if Varsity ever gets its own plan, expose it as window.SEASON_VARSITY and this picks it up.
+// Teams shown in the "Next practice" popup. They share the season-data.js schedule; jv-workouts.js puts JV's
+// own workouts in window.SEASON and keeps the plan the Varsity page shows in window.SEASON_VARSITY.
 const TEAMS = [
   { label: 'JV', color: '#5ce6a0', href: 'jv', season: () => window.SEASON },
   { label: 'Varsity', color: '#c8b0f0', href: 'varsity', season: () => window.SEASON_VARSITY || window.SEASON },
 ];
-const SECTIONS = [['Warmup','warmup','#7ec8f4'],['Main Set','mainSet','#5ce6a0'],['Cooldown','cooldown','#c8b0f0'],['Activity','activity','#ffb07a']];
+const SECTIONS = [['Warmup','warmup','#7ec8f4'],['Drills','drills','#ffd37a'],['Main Set','mainSet','#5ce6a0'],['Activity','activity','#ffb07a'],['Cooldown','cooldown','#c8b0f0']];
 const daysOf = S => {
   const days = [];
   S.weeks.forEach(wk => wk.days.forEach((day, di) => {
@@ -187,6 +188,8 @@ const daysOf = S => {
   }));
   return days;
 };
+// The home cards speak for both teams, so a focus line only shows there when JV and Varsity share it.
+const sameForBoth = x => { const v = window.SEASON_VARSITY; return !v || v.weeks.find(w => w.wk === x.wk.wk).days[x.di].detail === x.day.detail; };
 const nextPractice = (days, today) => days.find(x => !NOT_PRACTICE.includes(x.day.t) && x.day.title && x.date >= today);
 
 class Component extends DCLogic {
@@ -263,7 +266,7 @@ class Component extends DCLogic {
     if (np) {
       const isToday = +np.date === +today;
       const title = !isToday && MASK_TITLE.includes(np.day.t) ? 'Standard Practice' : np.day.title;
-      upNext.push(this.card(np, isToday ? 'Today' : 'Next practice', title, isToday ? (np.day.detail || longDate(np.date)) : `${longDate(np.date)} · workout unlocks that day`, '#next-practice', this.openPractice));
+      upNext.push(this.card(np, isToday ? 'Today' : 'Next practice', title, isToday ? (sameForBoth(np) && np.day.detail || longDate(np.date)) : `${longDate(np.date)} · workout unlocks that day`, '#next-practice', this.openPractice));
     }
     const nm = days.find(x => MEETS.includes(x.day.t) && x.date >= today);
     if (nm) upNext.push(this.card(nm, +nm.date === +today ? 'Meet day' : 'Next meet', nm.day.title, nm.day.detail || longDate(nm.date), 'jv'));

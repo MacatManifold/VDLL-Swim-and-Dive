@@ -29,6 +29,7 @@ a:hover{color:#ffffff;}
 <script>window.__resources = window.__resources || {};</script>
 <script src="./support.js"></script>
 <script src="./season-data.js"></script>
+<script src="./jv-workouts.js"></script>
 <script src="./ripple-bg.js" defer></script>
 <script src="./speed.js" defer></script>
 </head>
@@ -238,7 +239,7 @@ class Component extends DCLogic {
       m.empty = `🔒 Workout unlocks ${pDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}. Check back on practice day!`;
       if (yds) { m.hasTotal = true; m.totalLabel = 'Planned yardage'; m.total = `${yds.toLocaleString()} yds`; }
     } else if (w && (w.warmup || w.mainSet || w.cooldown || w.activity)) {
-      [['Warmup','warmup','#7ec8f4'],['Main Set','mainSet','#5ce6a0'],['Cooldown','cooldown','#c8b0f0'],['Activity','activity','#ffb07a']]
+      [['Warmup','warmup','#7ec8f4'],['Drills','drills','#ffd37a'],['Main Set','mainSet','#5ce6a0'],['Activity','activity','#ffb07a'],['Cooldown','cooldown','#c8b0f0']]
         .forEach(([label, k, color]) => { const s = w[k]; if (s) m.sections.push({ label, color, yds: s.distance ? `${s.distance.toLocaleString()} yds` : '', sets: s.sets || [] }); });
       if (w.notes) { m.hasNotes = true; m.notes = w.notes; }
       if (yds) { m.hasTotal = true; m.totalLabel = 'Total yardage'; m.total = `${yds.toLocaleString()} yds`; }
